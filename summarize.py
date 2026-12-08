@@ -9,7 +9,7 @@ except ImportError:  # pragma: no cover
     def ship(event, **fields):
         return None
 
-openai.api_key = os.environ.get("OPENAI_API_KEY", "")
+API_KEY = os.environ.get("OPENAI_API_KEY", "")
 
 MODEL = "gpt-4o-mini"
 
@@ -20,8 +20,9 @@ def prompt_for(ticket: str) -> list:
 
 
 def summarize(ticket: str) -> str:
-    response = openai.ChatCompletion.create(model=MODEL, messages=prompt_for(ticket),
-                                            temperature=0.2)
-    text = response["choices"][0]["message"]["content"].strip()
+    client = openai.OpenAI(api_key=API_KEY)
+    response = client.chat.completions.create(model=MODEL, messages=prompt_for(ticket),
+                                                 temperature=0.2)
+    text = response.choices[0].message.content.strip()
     ship("summarized", chars=len(text))
     return text
